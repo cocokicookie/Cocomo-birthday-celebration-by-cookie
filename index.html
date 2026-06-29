@@ -1,0 +1,600 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Happy Birthday My Forever Love, Cocomo ❤️</title>
+    
+    <!-- Tailwind CSS for Premium Layout & Glassmorphism -->
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    
+    <!-- Alpine.js for interactive state management (Modals, Gift Boxes, Love Letters) -->
+    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+    
+    <!-- GSAP for Ultra-Smooth Disney-Style Animations -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    
+    <!-- FontAwesome for Romantic Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Google Fonts: Inter & Dreamy Cursive -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        html {
+            scroll-behavior: smooth;
+        }
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #0f051d 0%, #29072b 50%, #4a0e2e 100%);
+            overflow-x: hidden;
+            min-height: 100vh;
+            -webkit-font-smoothing: antialiased;
+            -webkit-tap-highlight-color: transparent;
+            touch-action: manipulation;
+            padding-bottom: env(safe-area-inset-bottom, 0);
+        }
+        .cursive {
+            font-family: 'Great Vibes', cursive;
+        }
+        .glass {
+            background: rgba(255, 255, 255, 0.03);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        .glow-pink {
+            text-shadow: 0 0 20px rgba(236, 72, 153, 0.6);
+        }
+        .glow-gold {
+            text-shadow: 0 0 15px rgba(234, 179, 8, 0.5);
+        }
+        #trail-canvas, #celebration-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 9999;
+            touch-action: none;
+        }
+        #celebration-canvas { z-index: 9998; }
+        .music-player {
+            bottom: max(0.75rem, env(safe-area-inset-bottom));
+            right: max(0.75rem, env(safe-area-inset-right));
+        }
+        @media (max-width: 640px) {
+            body {
+                font-size: 15px;
+            }
+            header, section, footer {
+                padding-left: 1rem;
+                padding-right: 1rem;
+            }
+            .music-player {
+                right: 0.75rem;
+                left: auto;
+            }
+        }
+        @media (max-width: 480px) {
+            body {
+                font-size: 14px;
+            }
+            .music-player {
+                bottom: max(0.6rem, env(safe-area-inset-bottom));
+                right: 0.6rem;
+            }
+        }
+    </style>
+</head>
+<body x-data="birthdayApp()" class="text-white select-none relative">
+
+    <!-- Ambient Canvases -->
+    <canvas id="trail-canvas"></canvas>
+    <canvas id="celebration-canvas"></canvas>
+
+    <!-- FLOATING BG AUDIO -->
+    <audio id="bg-music" loop src="https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3"></audio>
+
+    <!-- 1. PREMIUM LOADING SCREEN -->
+    <div x-show="loading" 
+         x-transition:leave="transition ease-in duration-1000"
+         x-transition:leave-start="opacity-100"
+         x-transition:leave-end="opacity-0"
+         class="fixed inset-0 bg-black z-[10000] flex flex-col items-center justify-center px-6 text-center">
+        
+        <div class="relative mb-8">
+            <i class="fa-solid fa-heart text-pink-500 text-6xl md:text-7xl animate-ping absolute opacity-40"></i>
+            <i class="fa-solid fa-heart text-red-500 text-6xl md:text-7xl animate-pulse relative"></i>
+        </div>
+        
+        <h2 class="cursive text-4xl md:text-6xl text-pink-400 mb-4 glow-pink">Preparing a special surprise...</h2>
+        <p class="text-gray-400 text-xs tracking-widest uppercase">Only For My Baby Cocomo</p>
+        
+        <button @click="startWebsite()" class="mt-8 px-8 py-3 bg-gradient-to-r from-pink-500 via-red-500 to-purple-600 rounded-full font-semibold shadow-lg shadow-pink-500/30 hover:scale-105 active:scale-95 transition-all cursor-pointer text-sm md:text-base">
+            <i class="fa-solid fa-wand-magic-sparkles mr-2"></i> Enter Cocomo's World
+        </button>
+    </div>
+
+    <!-- FLOATING MUSIC PLAYER (Sticky Bottom-Right) -->
+    <div class="music-player fixed bottom-4 right-4 md:bottom-6 md:right-6 z-[999] glass p-2 md:p-3 rounded-full flex items-center gap-3 shadow-2xl border border-pink-500/30">
+        <button @click="toggleMusic()" class="w-9 h-9 md:w-10 md:w-10 rounded-full bg-pink-500 flex items-center justify-center text-white shadow-md hover:bg-pink-600 transition-colors">
+            <i class="fa-solid" :class="isPlaying ? 'fa-pause' : 'fa-play'"></i>
+        </button>
+        <span class="text-[10px] md:text-xs font-semibold pr-2 text-pink-300 uppercase tracking-wider hidden sm:inline">🎵 Sweet Melody</span>
+    </div>
+
+    <!-- 2. HERO LANDING PAGE -->
+    <header class="min-h-screen flex flex-col items-center justify-center text-center relative px-4 overflow-hidden pt-12">
+        <div class="absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(236,72,153,0.12)_0%,transparent_70%)]"></div>
+        
+        <div class="z-10 space-y-6 max-w-3xl w-full">
+            <span class="text-[10px] md:text-sm font-bold tracking-[0.3em] md:tracking-[0.4em] uppercase text-pink-400 glow-pink block">✨ Welcome To Your Fairy Tale ✨</span>
+            <h1 class="text-4xl md:text-8xl font-extrabold bg-gradient-to-r from-pink-400 via-red-500 to-amber-300 bg-clip-text text-transparent drop-shadow-sm pb-2 leading-tight">
+                🎂 Happy Birthday My Love ❤️
+            </h1>
+            <p class="cursive text-4xl md:text-6xl text-amber-200 glow-gold">"My Dearest Cocomo"</p>
+            <p class="text-gray-300 text-sm md:text-lg max-w-xl mx-auto italic font-light tracking-wide px-4">
+                "Every heartbeat of mine whispers your name. Happy Birthday, My Forever Love."
+            </p>
+            
+            <!-- Live Countdown Timer -->
+            <template x-if="finalCountdown">
+                <div class="glass p-6 rounded-3xl border border-pink-500/20 mx-auto max-w-sm">
+                    <span class="text-5xl md:text-8xl font-black text-amber-200" x-text="finalCountdownValue"></span>
+                    <p class="text-xs uppercase tracking-widest text-gray-400 mt-2">Seconds to Midnight</p>
+                </div>
+            </template>
+            <template x-if="!finalCountdown">
+                <div class="grid grid-cols-4 gap-2 max-w-sm md:max-w-md mx-auto pt-4 px-2">
+                    <template x-for="(value, unit) in countdown" :key="unit">
+                        <div class="glass p-2 md:p-3 rounded-xl md:rounded-2xl border border-white/5 flex flex-col items-center">
+                            <span x-text="value" class="text-xl md:text-3xl font-bold text-pink-400">00</span>
+                            <span x-text="unit" class="text-[9px] md:text-xs uppercase text-gray-400 tracking-wider mt-1"></span>
+                        </div>
+                    </template>
+                </div>
+            </template>
+            
+            <div class="pt-6">
+                <button @click="triggerCelebration()" class="px-6 py-3 md:px-8 md:py-4 bg-gradient-to-r from-amber-400 via-pink-500 to-red-500 rounded-full text-white font-bold tracking-wider shadow-xl shadow-pink-500/20 hover:shadow-pink-500/40 hover:-translate-y-1 transition-all uppercase text-xs md:text-sm animate-bounce cursor-pointer">
+                    🎉 Celebrate Now 🎉
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <hr class="border-white/5 my-0">
+
+    <!-- 3. LOVE STORY TIMELINE -->
+    <section class="py-20 px-4 max-w-5xl mx-auto">
+        <div class="text-center mb-12">
+            <h2 class="cursive text-4xl md:text-5xl text-pink-400 glow-pink mb-2">Our Love Story</h2>
+            <p class="text-gray-400 text-[10px] tracking-widest uppercase">The Beautiful Timeline of Us</p>
+        </div>
+        
+        <div class="relative border-l border-pink-500/20 ml-2 md:mx-auto md:w-fit space-y-8">
+            <template x-for="(story, index) in timeline" :key="index">
+                <div class="relative pl-6 md:max-w-xl group">
+                    <div class="absolute -left-[9px] top-1.5 w-4 h-4 rounded-full bg-pink-500 border-4 border-[#0f051d] group-hover:bg-amber-300 transition-colors"></div>
+                    <div class="glass p-5 rounded-2xl border border-white/5 group-hover:border-pink-500/30 transition-all duration-300">
+                        <span x-text="story.icon" class="text-2xl mb-1 block"></span>
+                        <h3 x-text="story.title" class="text-lg font-semibold text-pink-300 mb-1"></h3>
+                        <p x-text="story.desc" class="text-gray-400 text-xs md:text-sm leading-relaxed"></p>
+                    </div>
+                </div>
+            </template>
+        </div>
+    </section>
+
+    <!-- 4. URDU & ENGLISH WISHES / POETRY -->
+    <section class="py-16 bg-gradient-to-b from-transparent via-pink-950/20 to-transparent px-4">
+        <div class="max-w-4xl mx-auto grid md:grid-cols-2 gap-6">
+            <!-- English Card -->
+            <div class="glass p-6 md:p-8 rounded-2xl md:rounded-3xl border border-white/10 relative overflow-hidden group">
+                <h3 class="text-xl font-bold text-pink-400 mb-3 tracking-wide flex items-center gap-2">
+                    <span>Happy Birthday, My Love</span> ❤️
+                </h3>
+                <p class="text-gray-300 leading-relaxed italic text-xs md:text-base">
+                    "You are the reason behind my smile. May your life always stay full of happiness, success and endless love. I love you today, tomorrow and forever."
+                </p>
+                <div class="mt-4 pt-4 border-t border-white/5 cursive text-xl text-amber-200">
+                    My heart belongs to you forever,<br>Every beat says your name.
+                </div>
+            </div>
+
+            <!-- Urdu Card -->
+            <div class="glass p-6 md:p-8 rounded-2xl md:rounded-3xl border border-white/10 relative overflow-hidden text-right">
+                <h3 class="text-xl font-bold text-red-400 mb-3 tracking-wide flex items-center justify-end gap-2" dir="rtl">
+                    ❤️ <span>سالگرہ مبارک ہو میری جان</span>
+                </h3>
+                <p class="text-gray-200 text-base md:text-xl leading-loose font-medium mb-3" dir="rtl">
+                    اللہ تمہیں ہمیشہ خوش رکھے۔ تم میری زندگی کی سب سے خوبصورت دعا ہو۔ میں ہمیشہ تم سے محبت کرتا رہوں گا۔
+                </p>
+                <div class="mt-4 pt-4 border-t border-white/5 text-base md:text-xl text-amber-200 font-serif leading-relaxed" dir="rtl">
+                    "تم میری دعا ہو، تم میری دنیا ہو،<br>تمہارے بغیر زندگی کا کوئی مطلب نہیں۔"
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 5. SECRET LOVE LETTERS -->
+    <section class="py-16 px-4 max-w-6xl mx-auto">
+        <div class="text-center mb-10">
+            <h2 class="cursive text-4xl md:text-5xl text-pink-400 glow-pink mb-2">Secret Love Letters</h2>
+            <p class="text-gray-400 text-[10px] tracking-widest uppercase">Tap an envelope to reveal a secret note</p>
+        </div>
+
+        <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-3">
+            <template x-for="(letter, i) in letters" :key="i">
+                <button @click="openModal('letter', letter)" class="glass p-4 md:p-6 rounded-xl border border-white/5 flex flex-col items-center justify-center gap-2 text-center transition-all hover:border-pink-500/50 group cursor-pointer">
+                    <i class="fa-solid fa-envelope text-3xl text-pink-400 group-hover:text-red-400 transition-colors"></i>
+                    <span class="text-[10px] font-semibold uppercase tracking-widest text-gray-400" x-text="'Note #' + (i+1)"></span>
+                </button>
+            </template>
+        </div>
+    </section>
+
+    <!-- 6. SURPRISE GIFT BOXES -->
+    <section class="py-16 bg-black/20 px-4">
+        <div class="max-w-4xl mx-auto text-center">
+            <h2 class="cursive text-4xl md:text-5xl text-amber-300 glow-gold mb-2">Surprise Gift Boxes</h2>
+            <p class="text-gray-400 text-[10px] tracking-widest uppercase mb-10">Unwrap virtual items created just for you</p>
+            
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                <template x-for="(gift, index) in gifts" :key="index">
+                    <div @click="openModal('gift', gift)" class="glass p-4 md:p-6 rounded-2xl border border-white/5 flex flex-col items-center justify-center cursor-pointer group">
+                        <div class="w-12 h-12 rounded-xl bg-amber-500/10 flex items-center justify-center mb-3">
+                            <i class="fa-solid fa-gift text-2xl text-amber-400"></i>
+                        </div>
+                        <span class="text-xs font-semibold tracking-wider text-gray-300 uppercase" x-text="'Box ' + (index+1)"></span>
+                    </div>
+                </template>
+            </div>
+        </div>
+    </section>
+
+    <!-- 7. WISH NOTES FOR YOU -->
+    <section class="py-16 px-4 max-w-5xl mx-auto">
+        <div class="text-center mb-10">
+            <h2 class="cursive text-4xl md:text-5xl text-pink-400 glow-pink mb-2">Wish Notes</h2>
+            <p class="text-gray-400 text-[10px] tracking-widest uppercase">Tap a note to read a sweet birthday wish</p>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <template x-for="(wish, index) in wishes" :key="index">
+                <button @click="openModal('letter', wish)" class="glass p-5 rounded-3xl border border-white/10 text-left text-gray-200 transition-all hover:border-pink-400/40 hover:-translate-y-1">
+                    <div class="flex items-center justify-between mb-3">
+                        <span class="text-lg font-bold text-pink-300" x-text="'Wish ' + (index + 1)"></span>
+                        <i class="fa-solid fa-star text-amber-300"></i>
+                    </div>
+                    <p class="text-sm leading-relaxed line-clamp-3" x-text="wish.text"></p>
+                </button>
+            </template>
+        </div>
+    </section>
+
+    <!-- 8. WHY I LOVE YOU & LOVE METER -->
+    <section class="py-16 px-4 max-w-5xl mx-auto">
+        <div class="grid md:grid-cols-3 gap-6 items-center">
+            <div class="md:col-span-2 grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <template x-for="reason in reasons" :key="reason">
+                    <div class="glass p-4 rounded-xl border border-white/5 flex items-center gap-3">
+                        <i class="fa-solid fa-circle-check text-pink-400 text-base"></i>
+                        <span class="text-xs md:text-sm font-medium text-gray-200" x-text="reason"></span>
+                    </div>
+                </template>
+            </div>
+
+            <div class="glass p-6 rounded-2xl border border-pink-500/20 text-center relative overflow-hidden">
+                <h3 class="text-sm font-bold uppercase tracking-widest text-pink-400 mb-4">❤️ Love Meter</h3>
+                <div class="w-full bg-white/5 rounded-full h-3 relative overflow-hidden mb-3 p-0.5 border border-white/10">
+                    <div class="bg-gradient-to-r from-pink-500 to-red-500 h-full rounded-full" style="width: 100%"></div>
+                </div>
+                <p class="text-2xl font-black text-white glow-pink tracking-tight">1,000,000,000,00%</p>
+                <p class="cursive text-xl text-amber-200 mt-1">"Infinity Love & Beyond"</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- 8. FINAL SURPRISE GRAND FINALE -->
+    <footer class="py-24 text-center relative overflow-hidden px-4">
+        <div class="relative z-10 space-y-6">
+            <div class="w-20 h-20 bg-red-500/10 rounded-full flex items-center justify-center mx-auto border border-red-500/20">
+                <i class="fa-solid fa-heart text-red-500 text-4xl animate-pulse"></i>
+            </div>
+            
+            <h2 class="text-2xl md:text-5xl font-black tracking-wide glow-pink px-2">I Love You Forever Cocomo ❤️</h2>
+            
+            <div>
+                <button @click="openModal('letter', {title: 'My Whole Heart For You', text: 'To my dearest Cocomo, from the moment you stepped into my life, everything changed for the better. Your beautiful smile, your gorgeous eyes, and the endless pure love you offer me is everything I ever prayed for. Today on your birthday, I want to promise you that no matter how busy the world gets, my heart is entirely yours. Always. Forever. Happy Birthday my baby!'})" 
+                        class="px-6 py-3 bg-gradient-to-r from-red-500 to-pink-600 rounded-full font-bold tracking-widest shadow-2xl text-xs uppercase cursor-pointer">
+                    💝 Open My Heart 💝
+                </button>
+            </div>
+            
+            <div class="pt-10 text-[10px] text-gray-500 tracking-[0.3em] uppercase space-y-1">
+                <p>Made with ❤️ only for</p>
+                <p class="text-pink-400 font-semibold text-xs tracking-widest">"My Baby Cocomo"</p>
+                <p>Forever Yours Cookie ❤️</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- INTERACTIVE ALPINE.JS MODAL COMPONENT -->
+    <div x-show="modalOpen" 
+         class="fixed inset-0 z-[20000] flex items-center justify-center p-4 bg-black/80 backdrop-blur-md"
+         x-transition:enter="transition ease-out duration-300"
+         x-transition:enter-start="opacity-0 scale-95"
+         x-transition:enter-end="opacity-100 scale-100"
+         x-transition:leave="transition ease-in duration-200"
+         x-transition:leave-start="opacity-100 scale-100"
+         x-transition:leave-end="opacity-0 scale-95"
+         @click.away="modalOpen = false" x-cloak>
+        
+        <div class="glass max-w-sm w-full p-6 rounded-2xl border border-white/10 relative text-center space-y-4 shadow-2xl">
+            <button @click="modalOpen = false" class="absolute top-3 right-3 text-gray-400 hover:text-white text-base cursor-pointer">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+            
+            <template x-if="modalType === 'letter'">
+                <div>
+                    <i class="fa-solid fa-heart text-red-500 text-3xl mb-1"></i>
+                    <h3 class="text-lg font-bold text-pink-300 mb-2" x-text="modalData.title"></h3>
+                    <p class="text-gray-300 italic leading-relaxed text-xs md:text-sm font-light whitespace-pre-line" x-text="modalData.text"></p>
+                </div>
+            </template>
+
+            <template x-if="modalType === 'gift'">
+                <div class="space-y-3">
+                    <span class="text-5xl block animate-bounce" x-text="modalData.icon"></span>
+                    <h3 class="text-xl font-bold text-amber-300 tracking-wider uppercase" x-text="modalData.name"></h3>
+                    <p class="text-gray-400 text-xs tracking-wide" x-text="modalData.message"></p>
+                </div>
+            </template>
+        </div>
+    </div>
+
+    <!-- BACKEND ENGINE -->
+    <script>
+        function birthdayApp() {
+            return {
+                loading: true,
+                isPlaying: false,
+                modalOpen: false,
+                modalType: '',
+                modalData: {},
+                countdown: { Days: '00', Hours: '00', Minutes: '00', Seconds: '00' },
+                finalCountdown: false,
+                finalCountdownValue: null,
+                celebrationTriggered: false,
+                
+                timeline: [
+                    { icon: '💕', title: 'The Day We Met', desc: 'The exact moment the universe aligned and brought you into my life.' },
+                    { icon: '😊', title: 'The First Smile', desc: 'That bright, beautiful expression that immediately captured my soul.' },
+                    { icon: '✨', title: 'Our Happiest Memories', desc: 'Every late-night talk, inside joke, and beautiful shared glance.' },
+                    { icon: '♾️', title: 'Forever Together', desc: 'Standing strong through time, looking forward to an eternity alongside you.' }
+                ],
+                
+                letters: [
+                    { title: 'My Safest Place', text: 'Cocomo, your presence is my ultimate peace. Being with you feels like home.' },
+                    { title: 'Your Laugh', text: 'The sound of your laughter is my absolute favorite rhythm in the entire world.' },
+                    { title: 'Unconditional', text: 'I love you not just for who you are, but for how beautiful you make my world.' },
+                    { title: 'The Little Things', text: 'The way you care, your voice when you say my name, everything is pure gold.' },
+                    { title: 'My Constant Prayer', text: 'Every time I ask for happiness, God brings your face to my thoughts.' },
+                    { title: 'Through Storms', text: 'No matter the distances or busy hours, my adoration for you stays unbroken.' },
+                    { title: 'Forever Choice', text: 'If given a thousand lifetimes, I would choose you in every single one.' },
+                    { title: 'Pure Joy', text: 'You are the light that effortlessly removes all shadows from my mind.' },
+                    { title: 'My Inspiration', text: 'Seeing your kind heart makes me want to be the best version of myself.' },
+                    { title: 'Endless Horizon', text: 'Our beautiful story has only just begun. Happy Birthday, my sweet soul!' }
+                ],
+
+                wishes: [
+                    { title: 'My Sweet Wish', text: 'ہر دن تمہاری مسکان سے روشنی لے، ہر رات تمہاری یاد میں چمکے۔' },
+                    { title: 'Happy Heart', text: 'میری دُعا ہے کہ تمہاری زندگی ہر پل خوشیوں سے بھری رہے۔' },
+                    { title: 'Forever Love', text: 'ہماری کہانی ہمیشہ پیار بھری رہے، اور تم ہمیشہ میری پہلی پسند بنو۔' },
+                    { title: 'Dream Star', text: 'تم میرے خوابوں کی وہ روشنی ہو جو کبھی مدھم نہیں ہوتی۔' }
+                ],
+                
+                gifts: [
+                    { name: 'Teddy Bear', icon: '🧸', message: 'A giant warm hug wrapped up just for you!' },
+                    { name: 'Sweet Chocolates', icon: '🍫', message: 'Sweet treats for the sweetest person alive.' },
+                    { name: 'Fresh Roses', icon: '🌹', message: 'Beautiful blooms that still cannot match your radiance.' },
+                    { name: 'Promise Ring', icon: '💍', message: 'A symbol of my timeless commitment to you.' },
+                    { name: 'Delicious Cake', icon: '🎂', message: 'Make a wish, blow the candles, my love!' },
+                    { name: 'Pure Heart', icon: '❤️', message: 'Beating solely for you, completely yours.' },
+                    { name: 'Sparkly Stars', icon: '⭐', message: 'To illuminate your pathways wherever you step.' },
+                    { name: 'Magic Butterfly', icon: '🦋', message: 'Bringing dreamy fluttery surprises into your days.' }
+                ],
+                
+                reasons: [
+                    'Your breathtaking smile', 'Your deep beautiful eyes', 'Your infinite kindness', 
+                    'Your adorable cute anger', 'The sweetness of your voice', 'Everything about you'
+                ],
+
+                init() {
+                    this.startCountdown();
+                    initCursorTrail();
+                },
+
+                startWebsite() {
+                    this.loading = false;
+                    this.toggleMusic(true);
+                },
+
+                toggleMusic(forcePlay = false) {
+                    const audio = document.getElementById('bg-music');
+                    if (forcePlay || audio.paused) {
+                        audio.play().catch(e => console.log("Audio waiting for interaction"));
+                        this.isPlaying = true;
+                    } else {
+                        audio.pause();
+                        this.isPlaying = false;
+                    }
+                },
+
+                startCountdown() {
+                    // TARGET TIME: 30 June 2026 12:00 AM (Midnight passing from 29 June)
+                    const targetDate = new Date("June 30, 2026 00:00:00").getTime();
+                    
+                    const interval = setInterval(() => {
+                        const now = new Date().getTime();
+                        const difference = targetDate - now;
+
+                        if (difference <= 0) {
+                            this.countdown = { Days: '00', Hours: '00', Minutes: '00', Seconds: '00' };
+                            clearInterval(interval);
+                            if(!this.celebrationTriggered) {
+                                this.celebrationTriggered = true;
+                                this.triggerCelebration();
+                            }
+                            return;
+                        }
+
+                        const secondsLeft = Math.ceil(difference / 1000);
+                        this.countdown.Days = Math.floor(difference / (1000 * 60 * 60 * 24)).toString().padStart(2, '0');
+                        this.countdown.Hours = Math.floor((difference % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60)).toString().padStart(2, '0');
+                        this.countdown.Minutes = Math.floor((difference % (1000 * 60 * 60)) / (1000 * 60)).toString().padStart(2, '0');
+                        this.countdown.Seconds = Math.floor((difference % (1000 * 60)) / 1000).toString().padStart(2, '0');
+
+                        if (secondsLeft <= 10) {
+                            this.finalCountdown = true;
+                            this.finalCountdownValue = secondsLeft;
+                        } else {
+                            this.finalCountdown = false;
+                            this.finalCountdownValue = null;
+                        }
+                    }, 1000);
+                },
+
+                openModal(type, data) {
+                    this.modalType = type;
+                    this.modalData = data;
+                    this.modalOpen = true;
+                    spawnBurst(window.innerWidth/2, window.innerHeight/2, 12);
+                },
+
+                triggerCelebration() {
+                    const centerX = window.innerWidth / 2;
+                    const centerY = window.innerHeight / 2;
+                    const burstCount = window.innerWidth < 480 ? 14 : 20;
+                    const totalBursts = window.innerWidth < 480 ? 4 : 5;
+                    const stagger = window.innerWidth < 480 ? 45 : 60;
+
+                    spawnBurst(centerX, centerY, burstCount);
+
+                    for (let i = 0; i < totalBursts; i++) {
+                        setTimeout(() => {
+                            const x = centerX + (Math.random() - 0.5) * (window.innerWidth * 0.3);
+                            const y = centerY + (Math.random() - 0.5) * (window.innerHeight * 0.28);
+                            spawnBurst(x, y, burstCount + Math.round(Math.random() * 6));
+                        }, i * stagger);
+                    }
+                }
+            }
+        }
+
+        // --- MOBILE-OPTIMIZED CANVAS PARTICLES ---
+        const trailCanvas = document.getElementById('trail-canvas');
+        const trailCtx = trailCanvas.getContext('2d');
+        const celebCanvas = document.getElementById('celebration-canvas');
+        const celebCtx = celebCanvas.getContext('2d');
+
+        let particles = [];
+        let celebrationParticles = [];
+        const MAX_CELEBRATION_PARTICLES = 220;
+
+        function resizeCanvases() {
+            trailCanvas.width = celebCanvas.width = window.innerWidth;
+            trailCanvas.height = celebCanvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resizeCanvases);
+        resizeCanvases();
+
+        function drawHeartShape(ctx, x, y, size) {
+            const half = size / 2;
+            ctx.beginPath();
+            ctx.moveTo(x, y + half * 0.25);
+            ctx.bezierCurveTo(x, y - half * 0.55, x - half * 0.85, y - half * 0.3, x - half * 0.45, y + half * 0.2);
+            ctx.bezierCurveTo(x - half * 1.15, y + half * 0.6, x - half * 0.2, y + half * 0.95, x, y + half * 1.2);
+            ctx.bezierCurveTo(x + half * 0.2, y + half * 0.95, x + half * 1.15, y + half * 0.6, x + half * 0.45, y + half * 0.2);
+            ctx.bezierCurveTo(x + half * 0.85, y - half * 0.3, x, y - half * 0.55, x, y + half * 0.25);
+            ctx.closePath();
+            ctx.fill();
+        }
+
+        class Particle {
+            constructor(x, y, isCelebration = false) {
+                this.x = x;
+                this.y = y;
+                this.size = Math.random() * (isCelebration ? 7 : 8) + (window.innerWidth < 480 ? 3 : 5);
+                this.speedX = (Math.random() - 0.5) * (isCelebration ? 7.5 : 2.2);
+                this.speedY = (Math.random() - 0.5) * (isCelebration ? 7.5 : 2.2) - (isCelebration ? 2.8 : 0);
+                this.opacity = 1;
+                this.decay = Math.random() * 0.012 + 0.008;
+                this.color = `hsl(${Math.random() * 40 + 340}, 100%, 70%)`;
+                this.type = Math.random() > 0.4 ? 'heart' : 'sparkle';
+            }
+            update() {
+                this.x += this.speedX;
+                this.y += this.speedY;
+                this.opacity -= this.decay;
+            }
+            draw(ctx) {
+                ctx.save();
+                ctx.globalAlpha = this.opacity;
+                ctx.fillStyle = this.color;
+                if (this.type === 'heart') {
+                    drawHeartShape(ctx, this.x, this.y, this.size);
+                } else {
+                    ctx.beginPath();
+                    ctx.arc(this.x, this.y, this.size / 3, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+                ctx.restore();
+            }
+        }
+
+        function initCursorTrail() {
+            const handleMove = (e) => {
+                const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+                const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+                if(Math.random() > 0.6) { 
+                    particles.push(new Particle(clientX, clientY));
+                }
+            };
+            window.addEventListener('mousemove', handleMove);
+            window.addEventListener('touchmove', handleMove);
+            window.addEventListener('click', (e) => {
+                spawnBurst(e.clientX, e.clientY, 10);
+            });
+            animate();
+        }
+
+        function spawnBurst(x, y, count) {
+            const safeCount = Math.min(count, 24);
+            for (let i = 0; i < safeCount; i++) {
+                celebrationParticles.push(new Particle(x, y, true));
+            }
+            if (celebrationParticles.length > MAX_CELEBRATION_PARTICLES) {
+                celebrationParticles.splice(0, celebrationParticles.length - MAX_CELEBRATION_PARTICLES);
+            }
+        }
+
+        function animate() {
+            trailCtx.clearRect(0, 0, trailCanvas.width, trailCanvas.height);
+            particles = particles.filter(p => p.opacity > 0);
+            particles.forEach(p => { p.update(); p.draw(trailCtx); });
+
+            celebCtx.clearRect(0, 0, celebCanvas.width, celebCanvas.height);
+            celebrationParticles = celebrationParticles.filter(p => p.opacity > 0);
+            celebrationParticles.forEach(p => { p.update(); p.draw(celebCtx); });
+
+            requestAnimationFrame(animate);
+        }
+    </script>
+</body>
+</html>
